@@ -22,6 +22,7 @@ import { localizeShopName } from "@/utils/localize-catalog-text";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import styles from "./product-card.module.css";
+import { createPreviewAnalyticsProvider } from "@/services/engagement";
 
 interface ProductCardProps {
   product: Product;
@@ -82,7 +83,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
       <div aria-hidden="true" className={styles.glow} />
       <button
         type="button"
-        onClick={() => setDetailsOpen(true)}
+        onClick={() => {
+          const recent = JSON.parse(window.localStorage.getItem("instamall.recent.products") ?? "[]") as string[];
+          window.localStorage.setItem("instamall.recent.products", JSON.stringify([product.id, ...recent.filter((id) => id !== product.id)].slice(0, 12)));
+          void createPreviewAnalyticsProvider().track({ name: "product_viewed", occurredAt: new Date().toISOString(), productId: product.id, category: product.category });
+          setDetailsOpen(true);
+        }}
         aria-label={
           isEnglish
             ? `View details for ${localizedTitle}`

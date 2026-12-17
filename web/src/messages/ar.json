@@ -75,7 +75,22 @@
       "sellerDescription": "اعرض منتجاتك واستقبل طلباتك عبر منصتك.",
       "sellerAction": "إنشاء حساب بائع ←",
       "copyright": "© {year} InstaMall. جميع الحقوق محفوظة.",
-      "businessNote": "الأسعار بالليرة السورية · الدفع والتسليم مباشرة مع المتجر."
+      "businessNote": "الأسعار بالليرة السورية · الدفع والتسليم مباشرة مع المتجر.",
+      "shopTitle": "تسوّق",
+      "accountTitle": "الحساب والمساعدة",
+      "aboutTitle": "عن InstaMall",
+      "help": "مركز المساعدة",
+      "contact": "تواصل معنا",
+      "shipping": "التوصيل والاستلام",
+      "returns": "الإرجاع والاستبدال",
+      "privacy": "الخصوصية",
+      "terms": "الشروط والأحكام",
+      "sell": "بع معنا",
+      "about": "عن المنصة",
+      "faq": "الأسئلة الشائعة",
+      "appNote": "تجربة خفيفة وسريعة على الهاتف والويب",
+      "socialNote": "تابع جديد المتاجر والعروض المحلية",
+      "signIn": "تسجيل الدخول"
     },
     "stores": {
       "title": "دليل المتاجر",
@@ -194,7 +209,20 @@
       "reset": "مسح الفلاتر",
       "pagination": "صفحات المنتجات",
       "previous": "السابق",
-      "next": "التالي"
+      "next": "التالي",
+      "categoryFilter": "التصنيف",
+      "shopFilter": "المتجر",
+      "allShops": "كل المتاجر",
+      "priceFilter": "نطاق السعر (ل.س)",
+      "minPrice": "من",
+      "maxPrice": "إلى",
+      "applyFilters": "تطبيق الفلاتر",
+      "clearFilters": "مسح كل الفلاتر",
+      "sortLabel": "ترتيب حسب",
+      "sortRelevance": "الأكثر صلة",
+      "sortPriceAsc": "السعر: من الأقل للأعلى",
+      "sortPriceDesc": "السعر: من الأعلى للأقل",
+      "sortNewest": "الأحدث"
     },
     "product": {
       "metadataTitle": "منتج من InstaMall",
@@ -203,6 +231,23 @@
       "backToCatalog": "العودة إلى المنتجات",
       "addToCart": "أضف إلى السلة",
       "added": "تمت الإضافة إلى السلة"
+    },
+    "services": {
+      "title": "خدمات InstaMall",
+      "cartTitle": "سلة واحدة",
+      "cartDescription": "اجمع منتجاتك من عدة متاجر في طلب منظم.",
+      "shopsTitle": "متاجر محلية مختارة",
+      "shopsDescription": "اكتشف متاجر مستقلة مع معلومات واضحة عن كل بائع.",
+      "responseTitle": "وقت رد واضح",
+      "responseDescription": "يظهر وقت الرد المتوقع قبل إرسال الطلب.",
+      "supportTitle": "مساعدة عند الحاجة",
+      "supportDescription": "تجد روابط المساعدة وسياسات الاستخدام في مكان واحد."
+    },
+    "recommendations": {
+      "eyebrow": "اختيارات تناسبك",
+      "title": "قد يعجبك أيضاً",
+      "description": "اقتراحات محلية مبنية على تصفحك داخل الجهاز فقط.",
+      "previewBadge": "معاينة محلية"
     }
   },
   "shop": {

@@ -930,7 +930,22 @@
       "sellerDescription": "List your products and receive orders through your storefront.",
       "sellerAction": "Create a seller account →",
       "copyright": "© {year} InstaMall. All rights reserved.",
-      "businessNote": "Prices are in Syrian pounds · Payment and delivery are arranged directly with each store."
+      "businessNote": "Prices are in Syrian pounds · Payment and delivery are arranged directly with each store.",
+      "shopTitle": "Shop",
+      "accountTitle": "Account & help",
+      "aboutTitle": "About InstaMall",
+      "help": "Help center",
+      "contact": "Contact us",
+      "shipping": "Shipping & pickup",
+      "returns": "Returns & exchanges",
+      "privacy": "Privacy policy",
+      "terms": "Terms & conditions",
+      "sell": "Sell with us",
+      "about": "About the platform",
+      "faq": "Frequently asked questions",
+      "appNote": "A lightweight experience built for mobile and web",
+      "socialNote": "Follow local shops and new offers",
+      "signIn": "Sign in"
     },
     "stores": {
       "title": "دليل المتاجر",
@@ -1049,7 +1064,20 @@
       "reset": "Clear filters",
       "pagination": "Product pages",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "categoryFilter": "Category",
+      "shopFilter": "Store",
+      "allShops": "All stores",
+      "priceFilter": "Price range (SYP)",
+      "minPrice": "From",
+      "maxPrice": "To",
+      "applyFilters": "Apply filters",
+      "clearFilters": "Clear all filters",
+      "sortLabel": "Sort by",
+      "sortRelevance": "Relevance",
+      "sortPriceAsc": "Price: low to high",
+      "sortPriceDesc": "Price: high to low",
+      "sortNewest": "Newest"
     },
     "product": {
       "metadataTitle": "InstaMall product",
@@ -1058,6 +1086,23 @@
       "backToCatalog": "Back to products",
       "addToCart": "Add to cart",
       "added": "Added to cart"
+    },
+    "services": {
+      "title": "InstaMall services",
+      "cartTitle": "One unified cart",
+      "cartDescription": "Combine products from multiple shops into one organized request.",
+      "shopsTitle": "Curated local shops",
+      "shopsDescription": "Discover independent sellers with clear shop information.",
+      "responseTitle": "Clear response windows",
+      "responseDescription": "See the expected shop response time before sending.",
+      "supportTitle": "Help when you need it",
+      "supportDescription": "Find help and policy links in one predictable place."
+    },
+    "recommendations": {
+      "eyebrow": "Picked for you",
+      "title": "You may also like",
+      "description": "Local suggestions based only on your on-device browsing history.",
+      "previewBadge": "Local preview"
     }
   },
   "shop": {

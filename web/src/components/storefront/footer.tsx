@@ -88,6 +88,13 @@ const StorefrontFooter = () => {
           </div>
         </div>
 
+        <div className="mt-10 grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <nav aria-label={t("footer.shopTitle")}><h2 className="text-sm font-bold text-onNavy">{t("footer.shopTitle")}</h2><ul className="mt-4 space-y-3 text-sm text-onNavyMuted"><li><Link href="/#products-section" className="hover:text-onNavy">{t("footer.navigationTitle")}</Link></li><li><Link href="/stores" className="hover:text-onNavy">{t("footer.stores")}</Link></li><li><Link href="/cart" className="hover:text-onNavy">{t("footer.cart")}</Link></li></ul></nav>
+          <nav aria-label={t("footer.accountTitle")}><h2 className="text-sm font-bold text-onNavy">{t("footer.accountTitle")}</h2><ul className="mt-4 space-y-3 text-sm text-onNavyMuted"><li><Link href="/signin" className="hover:text-onNavy">{t("footer.signIn")}</Link></li><li><Link href="/orders" className="hover:text-onNavy">{t("footer.help")}</Link></li><li><Link href="/" className="hover:text-onNavy">{t("footer.faq")}</Link></li></ul></nav>
+          <nav aria-label={t("footer.aboutTitle")}><h2 className="text-sm font-bold text-onNavy">{t("footer.aboutTitle")}</h2><ul className="mt-4 space-y-3 text-sm text-onNavyMuted"><li><Link href={authRoutes.signupFor("seller")} className="hover:text-onNavy">{t("footer.sell")}</Link></li><li><Link href="/" className="hover:text-onNavy">{t("footer.about")}</Link></li><li><Link href="/" className="hover:text-onNavy">{t("footer.shipping")}</Link></li></ul></nav>
+          <div className="rounded-card border border-white/10 bg-navy2/70 p-4 text-sm text-onNavyMuted"><p className="font-semibold text-onNavy">{t("footer.appNote")}</p><p className="mt-2 text-xs leading-5">{t("footer.socialNote")}</p><p className="mt-3 text-xs">{t("footer.contact")}</p></div>
+        </div>
+
         <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-5 text-xs text-onNavyMuted sm:flex-row sm:items-center sm:justify-between">
           <p>{t("footer.copyright", { year })}</p>
           <p>{t("footer.businessNote")}</p>
