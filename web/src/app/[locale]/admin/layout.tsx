@@ -13,28 +13,14 @@ Output: secure, role-protected Admin Layout shell.
 */
 "use client";
 
-import { useState } from "react";
 import AdminSidebar from "@/components/admin/admin-sidebar";
 import AdminHeader from "@/components/admin/admin-header";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useInstaMallStore } from "@/context/instamall-store";
 import { Link } from "@/i18n/navigation";
-import getErrorMessage from "@/utils/get-error-message";
-import { useLocale } from "next-intl";
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
-  const locale = useLocale();
-  const { currentUser, loginAsDemo, error } = useInstaMallStore();
-  const [demoError, setDemoError] = useState<string | null>(null);
-
-  const handleDemoLogin = async () => {
-    setDemoError(null);
-    try {
-      await loginAsDemo("admin");
-    } catch (caught) {
-      setDemoError(getErrorMessage(caught, locale, "تعذر تسجيل الدخول"));
-    }
-  };
+  const { currentUser } = useInstaMallStore();
 
   const isAuthorizedAdmin = currentUser && currentUser.role === "admin";
 
@@ -55,21 +41,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             </p>
           </div>
 
-          {(demoError || error) && (
-            <div className="rounded-[14px] border border-[#C40027]/40 bg-[#FFF3F1] p-3 text-xs font-semibold text-[#BA1A1A]">
-              {demoError || error}
-            </div>
-          )}
-
           <div className="space-y-3 pt-2">
-            <button
-              type="button"
-              onClick={() => void handleDemoLogin()}
-              className="w-full inline-flex h-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-semibold text-white shadow-md hover:bg-[#1E293B] transition-all"
-            >
-              الدخول المباشر كمشرف تجريبي (Demo Admin)
-            </button>
-
             <Link
               href="/signin"
               className="w-full inline-flex h-12 items-center justify-center rounded-full border border-[#0F172A] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F6F0E9] transition-all"

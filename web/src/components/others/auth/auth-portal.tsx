@@ -42,7 +42,10 @@ const authSchema = z.object({
     .email("البريد الإلكتروني غير صالح"),
   phone: z.string().optional(),
   nationalId: z.string().optional(),
-  password: z.string().min(6, "كلمة المرور يجب أن تتكون من 6 خانات على الأقل"),
+  password: z
+    .string()
+    .min(8, "كلمة المرور يجب أن تتكون من 8 خانات على الأقل")
+    .max(72, "كلمة المرور طويلة جداً"),
 });
 
 const AuthPortal = ({
