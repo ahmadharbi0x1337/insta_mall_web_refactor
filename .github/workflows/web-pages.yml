@@ -1,0 +1,83 @@
+name: Web Pages Preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/web-pages.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/web-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Build static mock preview
+        env:
+          STATIC_EXPORT: "true"
+          NEXT_PUBLIC_STATIC_PREVIEW: "true"
+          NEXT_PUBLIC_DATA_PROVIDER: mock
+          NEXT_PUBLIC_BASE_PATH: /insta_mall_web_refactor
+          NEXT_PUBLIC_ENABLE_ANALYTICS: "true"
+          NEXT_PUBLIC_ENABLE_RECOMMENDATIONS: "true"
+        run: npm run build
+
+      - name: Add GitHub Pages marker
+        run: |
+          touch out/.nojekyll
+          test -f out/ar/index.html
+          test -f out/en/index.html
+          test -f out/ar/stores/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

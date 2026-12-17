@@ -25,6 +25,8 @@ import "simplebar-react/dist/simplebar.min.css";
 import "swiper/css/bundle";
 import "../globals.css";
 
+export const dynamic = "force-static";
+
 const rubik = Rubik({
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700"],

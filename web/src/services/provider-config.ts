@@ -14,7 +14,8 @@ const readBoolean = (value: string | undefined, fallback: boolean): boolean => {
 };
 
 const requestedMode = process.env.NEXT_PUBLIC_DATA_PROVIDER;
-const mode: DataProviderMode = requestedMode === "mock" && process.env.NODE_ENV !== "production" ? "mock" : "api";
+const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
+const mode: DataProviderMode = requestedMode === "mock" && (process.env.NODE_ENV !== "production" || isStaticPreview) ? "mock" : "api";
 
 export const providerConfig = {
   dataMode: mode,

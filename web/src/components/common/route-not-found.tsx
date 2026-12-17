@@ -5,11 +5,13 @@ Input: none.
 Process: resolve translated title, message, and home link; render a return link.
 Output: a route-safe 404 screen that preserves the active locale.
 */
-import { Link } from "@/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+"use client";
 
-const RouteNotFound = async () => {
-  const t = await getTranslations("notFound");
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+
+const RouteNotFound = () => {
+  const t = useTranslations("notFound");
 
   return (
     <main className="flex min-h-screen items-center justify-center px-6 py-12">

@@ -5,14 +5,14 @@ Input: none.
 Process: resolve the active locale and render the localized orbital loader.
 Output: an accessible, animated marketplace loading screen.
 */
-import LuxuryOrbitalHero from "@/components/LuxuryOrbitalHero";
-import { getLocale, getTranslations } from "next-intl/server";
+"use client";
 
-const RouteLoading = async () => {
-  const [locale, t] = await Promise.all([
-    getLocale(),
-    getTranslations("common"),
-  ]);
+import LuxuryOrbitalHero from "@/components/LuxuryOrbitalHero";
+import { useLocale, useTranslations } from "next-intl";
+
+const RouteLoading = () => {
+  const locale = useLocale();
+  const t = useTranslations("common");
 
   return (
     <LuxuryOrbitalHero
