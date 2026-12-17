@@ -2,8 +2,12 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
+const isStaticExport = process.env.STATIC_EXPORT === "true";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
+  ...(isStaticExport ? { output: "export" as const, trailingSlash: true } : {}),
+  basePath,
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,
@@ -12,6 +16,7 @@ const nextConfig: NextConfig = {
     return config;
   },
   images: {
+    ...(isStaticExport ? { unoptimized: true } : {}),
     localPatterns: [
       {
         pathname: "/**",
@@ -28,6 +33,8 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
+    if (isStaticExport) return [];
+
     const backendUrl = (
       process.env.BACKEND_API_URL ?? "http://127.0.0.1:4000"
     ).replace(/\/+$/, "");
@@ -40,6 +47,8 @@ const nextConfig: NextConfig = {
     ];
   },
   redirects() {
+    if (isStaticExport) return [];
+
     return [
       {
         source: "/auth",

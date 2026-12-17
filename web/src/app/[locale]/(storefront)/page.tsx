@@ -1,326 +1,95 @@
 /*
 Pseudocode:
-Objective: render the marketplace home page with a timed Hero loader, localized titles, and reactive product grid.
-Input: products, shops, and loading state from useInstaMallStore plus an optional shopId query.
-Process:
-- Keep the orbital loader visible briefly while catalog data loads.
-- Scope products to a selected shop and render live category filters.
-- Render 4-column responsive product card grid.
-Output: a responsive and interactive marketplace home page.
+Objective: render the marketplace discovery experience without a timed blocking hero.
+Input: URL query, locale, and catalog resources from the shared store.
+Process: derive search/category/shop filters, show skeletons while the catalog is loading, show an
+honest empty/error state, and paginate only the filtered active products.
+Output: a guest-friendly, responsive catalog with shareable filter URLs.
 */
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useInstaMallStore } from "@/context/instamall-store";
 import ProductCard from "@/components/storefront/product-card";
-import LuxuryOrbitalHero from "@/components/LuxuryOrbitalHero";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import getPaginationPages from "@/utils/get-pagination-pages";
-import {
-  localizeCategory,
-  localizeShopName,
-} from "@/utils/localize-catalog-text";
-import { useLocale } from "next-intl";
+import MarketplaceHero from "@/components/storefront/marketplace-hero";
+import { localizeCategory, localizeShopName } from "@/utils/localize-catalog-text";
+import localizeProductTitle from "@/utils/localize-product-title";
 
 const PRODUCTS_PER_PAGE = 12;
-const INITIAL_LOADER_MIN_MS = 2000;
-const INITIAL_LOADER_MAX_MS = 3000;
+
+const ProductSkeleton = () => (
+  <div className="animate-pulse overflow-hidden rounded-product border border-line bg-surface p-4 shadow-product" aria-hidden="true">
+    <div className="aspect-[4/3] rounded-form bg-low" />
+    <div className="mt-4 h-3 w-1/3 rounded-pill bg-low" />
+    <div className="mt-3 h-5 w-3/4 rounded-pill bg-low" />
+    <div className="mt-6 h-10 rounded-pill bg-low" />
+  </div>
+);
+
 const HomePageContent = () => {
   const locale = useLocale();
+  const t = useTranslations("storefront");
   const searchParams = useSearchParams();
-  const { products, shops, isLoading } = useInstaMallStore();
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [showInitialLoader, setShowInitialLoader] = useState(true);
-  const loaderStartedAt = useRef<number | null>(null);
-  const selectedShopId = searchParams.get("shopId");
+  const { products, shops, isLoading, error } = useInstaMallStore();
+  const search = searchParams.get("q")?.trim().toLowerCase() ?? "";
+  const category = searchParams.get("category") ?? "all";
+  const shopId = searchParams.get("shopId") ?? "all";
+  const page = Math.max(Number(searchParams.get("page") ?? "1") || 1, 1);
 
-  useEffect(() => {
-    if (!showInitialLoader) return;
-
-    const now = Date.now();
-    const startedAt = loaderStartedAt.current ?? now;
-    loaderStartedAt.current = startedAt;
-
-    const maxTimer = window.setTimeout(
-      () => setShowInitialLoader(false),
-      Math.max(0, INITIAL_LOADER_MAX_MS - (now - startedAt)),
-    );
-    const minTimer = isLoading
-      ? undefined
-      : window.setTimeout(
-          () => setShowInitialLoader(false),
-          Math.max(0, INITIAL_LOADER_MIN_MS - (now - startedAt)),
-        );
-
-    return () => {
-      window.clearTimeout(maxTimer);
-      if (minTimer !== undefined) window.clearTimeout(minTimer);
-    };
-  }, [isLoading, showInitialLoader]);
-
-  useEffect(() => {
-    if (!selectedShopId || showInitialLoader) return;
-
-    document
-      .getElementById("products-section")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [selectedShopId, showInitialLoader]);
-
-  const activeProducts = useMemo(
-    () => products.filter((product) => product.isActive),
-    [products],
-  );
-  const shopProducts = useMemo(
-    () =>
-      selectedShopId
-        ? activeProducts.filter((product) => product.shopId === selectedShopId)
-        : activeProducts,
-    [activeProducts, selectedShopId],
-  );
-  const categories = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          shopProducts
-            .map((product) => product.category.trim())
-            .filter(Boolean),
-        ),
-      ).sort((first, second) => first.localeCompare(second, locale)),
-    [locale, shopProducts],
-  );
-  const selectedShop = shops.find((shop) => shop.id === selectedShopId);
-  const activeCategory =
-    selectedCategory === "all" || categories.includes(selectedCategory)
-      ? selectedCategory
-      : "all";
-  const filteredProducts = useMemo(() => {
-    if (activeCategory === "all") return shopProducts;
-    return shopProducts.filter(
-      (product) => product.category.trim() === activeCategory,
-    );
-  }, [activeCategory, shopProducts]);
-  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
-  const activePage = Math.min(currentPage, Math.max(totalPages, 1));
-  const pageProducts = useMemo(
-    () =>
-      filteredProducts.slice(
-        (activePage - 1) * PRODUCTS_PER_PAGE,
-        activePage * PRODUCTS_PER_PAGE,
-      ),
-    [activePage, filteredProducts],
-  );
-  const pageItems = getPaginationPages(activePage, totalPages);
-  const firstProduct = filteredProducts.length
-    ? (activePage - 1) * PRODUCTS_PER_PAGE + 1
-    : 0;
-  const lastProduct = Math.min(
-    activePage * PRODUCTS_PER_PAGE,
-    filteredProducts.length,
-  );
-
-  if (showInitialLoader) {
-    return (
-      <div className="-mx-4 -mt-[22px] sm:-mx-6 lg:-mx-8">
-        <LuxuryOrbitalHero variant="loader" fullBleed locale={locale} />
-      </div>
-    );
-  }
+  const activeProducts = useMemo(() => products.filter((product) => product.isActive), [products]);
+  const categories = useMemo(() => Array.from(new Set(activeProducts.map((product) => product.category.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, locale)), [activeProducts, locale]);
+  const filteredProducts = useMemo(() => activeProducts.filter((product) => {
+    const matchesSearch = !search || [product.title, product.description, product.shopName, product.category].some((field) => field.toLowerCase().includes(search) || localizeProductTitle(field, locale).toLowerCase().includes(search));
+    const matchesCategory = category === "all" || product.category === category;
+    const matchesShop = shopId === "all" || product.shopId === shopId;
+    return matchesSearch && matchesCategory && matchesShop;
+  }), [activeProducts, category, locale, search, shopId]);
+  const totalPages = Math.max(Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE), 1);
+  const activePage = Math.min(page, totalPages);
+  const pageProducts = filteredProducts.slice((activePage - 1) * PRODUCTS_PER_PAGE, activePage * PRODUCTS_PER_PAGE);
+  const selectedShop = shops.find((shop) => shop.id === shopId);
+  const buildQuery = (overrides: Record<string, string | null>) => {
+    const next = new URLSearchParams(searchParams.toString());
+    Object.entries(overrides).forEach(([key, value]) => value ? next.set(key, value) : next.delete(key));
+    return `/?${next.toString()}#products-section`;
+  };
 
   return (
-    <div className="-mt-[22px] space-y-10">
-      <div className="-mx-4 sm:-mx-6 lg:-mx-8">
-        <LuxuryOrbitalHero fullBleed locale={locale} />
-      </div>
-
-      {/* Products Section */}
-      <section id="products-section" className="scroll-mt-20 space-y-6">
-        {/* Category Filter Bar */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-medium text-[#475569]">
-            عرض {firstProduct}–{lastProduct} من {filteredProducts.length} منتجات
-            مختارة
-            {selectedShop
-              ? ` من متجر ${localizeShopName(selectedShop.shopName, locale)}`
-              : ""}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {selectedShopId && (
-              <Link
-                href="/#products-section"
-                onClick={() => {
-                  setCurrentPage(1);
-                  setSelectedCategory("all");
-                }}
-                className="text-sm font-semibold text-[#C40027] hover:underline"
-              >
-                {locale === "en" ? "View all products" : "عرض كل المنتجات"}
-              </Link>
-            )}
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-              {[
-                {
-                  value: "all",
-                  label: locale === "en" ? "All" : "الكل",
-                },
-                ...categories.map((category) => ({
-                  value: category,
-                  label: localizeCategory(category, locale),
-                })),
-              ].map((category) => {
-                const isActive = activeCategory === category.value;
-                return (
-                  <button
-                    key={category.value}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(category.value);
-                      setCurrentPage(1);
-                    }}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                      isActive
-                        ? "bg-[#0F172A] text-white shadow-sm"
-                        : "border border-[#94A3B8]/60 bg-white text-[#0F172A] hover:bg-[#F6F0E9]"
-                    }`}
-                  >
-                    {category.label}
-                  </button>
-                );
-              })}
-            </div>
+    <div className="space-y-10">
+      <MarketplaceHero productCount={activeProducts.length} shopCount={shops.length} />
+      <section id="products-section" className="scroll-mt-24 space-y-6" aria-labelledby="products-heading">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-red">{t("catalog.eyebrow")}</p>
+            <h2 id="products-heading" className="mt-1 text-2xl font-bold text-text sm:text-3xl">{selectedShop ? localizeShopName(selectedShop.shopName, locale) : t("catalog.title")}</h2>
+            <p className="mt-2 text-sm text-muted">{t("catalog.description")}</p>
           </div>
+          <p className="text-sm text-muted" aria-live="polite">{isLoading ? t("catalog.loading") : t("catalog.resultCount", { count: filteredProducts.length })}</p>
         </div>
 
-        {/* Product Grid */}
-        {filteredProducts.length === 0 ? (
-          <div className="borderline flex flex-col items-center justify-center rounded-[22px] border bg-white py-16 text-center">
-            <p className="text-base text-[#475569]">
-              لا توجد منتجات في هذا التصنيف حالياً
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {pageProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        )}
+        <div className="flex gap-2 overflow-x-auto pb-1" role="list" aria-label={t("catalog.categories")}>
+          <Link href={buildQuery({ category: "all", page: null })} role="listitem" className={`shrink-0 rounded-pill px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red ${category === "all" ? "bg-navy text-white" : "border border-line bg-surface text-text hover:bg-low"}`}>{t("catalog.all")}</Link>
+          {categories.map((value) => <Link key={value} href={buildQuery({ category: value, page: null })} role="listitem" className={`shrink-0 rounded-pill px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red ${category === value ? "bg-navy text-white" : "border border-line bg-surface text-text hover:bg-low"}`}>{localizeCategory(value, locale)}</Link>)}
+        </div>
 
-        {totalPages > 1 && (
-          <Pagination
-            aria-label={locale === "en" ? "Product pages" : "صفحات المنتجات"}
-          >
-            <PaginationContent className="flex-wrap gap-2 sm:gap-3">
-              <PaginationItem>
-                <PaginationPrevious
-                  href="#products-section"
-                  size="default"
-                  className="min-w-[7rem]"
-                  text={locale === "en" ? "Previous" : "السابق"}
-                  aria-label={
-                    locale === "en" ? "Previous page" : "الصفحة السابقة"
-                  }
-                  disabled={activePage <= 1}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setCurrentPage(activePage - 1);
-                    document
-                      .getElementById("products-section")
-                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                />
-              </PaginationItem>
+        {error && !isLoading ? <div role="alert" className="rounded-card border border-err/30 bg-errBg p-5 text-sm text-err"><p className="font-semibold">{t("catalog.errorTitle")}</p><p className="mt-1">{error}</p></div> : null}
+        {isLoading ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <ProductSkeleton key={index} />)}</div> : null}
+        {!isLoading && !error && pageProducts.length === 0 ? <div className="rounded-card border border-dashed border-lineStrong bg-surface px-6 py-16 text-center"><p className="text-lg font-bold text-text">{t("catalog.emptyTitle")}</p><p className="mt-2 text-sm text-muted">{search ? t("catalog.emptySearch") : t("catalog.emptyDescription")}</p><Link href="/#products-section" className="mt-5 inline-flex rounded-pill bg-red px-5 py-3 text-sm font-semibold text-white">{t("catalog.reset")}</Link></div> : null}
+        {!isLoading && pageProducts.length > 0 ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{pageProducts.map((product) => <ProductCard key={product.id} product={product} />)}</div> : null}
 
-              {pageItems.map((item) => {
-                if (typeof item === "string") {
-                  return (
-                    <PaginationItem key={item}>
-                      <PaginationEllipsis
-                        label={
-                          locale === "en" ? "More pages" : "صفحات إضافية"
-                        }
-                      />
-                    </PaginationItem>
-                  );
-                }
-
-                return (
-                  <PaginationItem key={item}>
-                    <PaginationLink
-                      href="#products-section"
-                      size="icon-sm"
-                      variant="outline"
-                      isActive={activePage === item}
-                      aria-label={
-                        locale === "en" ? `Page ${item}` : `الصفحة ${item}`
-                      }
-                      onClick={(event) => {
-                        event.preventDefault();
-                        setCurrentPage(item);
-                        document
-                          .getElementById("products-section")
-                          ?.scrollIntoView({
-                            behavior: "smooth",
-                            block: "start",
-                          });
-                      }}
-                    >
-                      {item}
-                    </PaginationLink>
-                  </PaginationItem>
-                );
-              })}
-
-              <PaginationItem>
-                <PaginationNext
-                  href="#products-section"
-                  size="default"
-                  className="min-w-[7rem]"
-                  text={locale === "en" ? "Next" : "التالي"}
-                  aria-label={locale === "en" ? "Next page" : "الصفحة التالية"}
-                  disabled={activePage >= totalPages}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setCurrentPage(activePage + 1);
-                    document
-                      .getElementById("products-section")
-                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        )}
+        {totalPages > 1 ? <nav className="flex items-center justify-center gap-2" aria-label={t("catalog.pagination")}>
+          <Link aria-disabled={activePage <= 1} href={buildQuery({ page: String(Math.max(activePage - 1, 1)) })} className="rounded-pill border border-line bg-surface px-4 py-2 text-sm font-semibold text-text aria-disabled:pointer-events-none aria-disabled:opacity-40">{t("catalog.previous")}</Link>
+          <span className="px-3 text-sm text-muted" aria-live="polite">{activePage} / {totalPages}</span>
+          <Link aria-disabled={activePage >= totalPages} href={buildQuery({ page: String(Math.min(activePage + 1, totalPages)) })} className="rounded-pill border border-line bg-surface px-4 py-2 text-sm font-semibold text-text aria-disabled:pointer-events-none aria-disabled:opacity-40">{t("catalog.next")}</Link>
+        </nav> : null}
       </section>
     </div>
   );
 };
 
-const HomePage = () => {
-  const locale = useLocale();
-
-  return (
-    <Suspense
-      fallback={
-        <div className="-mx-4 -mt-[22px] sm:-mx-6 lg:-mx-8">
-          <LuxuryOrbitalHero variant="loader" fullBleed locale={locale} />
-        </div>
-      }
-    >
-      <HomePageContent />
-    </Suspense>
-  );
-};
+const HomePage = () => <Suspense fallback={<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <ProductSkeleton key={index} />)}</div>}><HomePageContent /></Suspense>;
 
 export default HomePage;

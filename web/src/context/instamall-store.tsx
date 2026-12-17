@@ -34,6 +34,7 @@ import type {
 } from "@/types/instamall";
 import * as api from "@/lib/api/instamall";
 import { notifyError } from "@/components/ui/toast";
+import { useAppState } from "@/state/app-provider";
 import type {
   CreateProductBody,
   UpdateProductBody,
@@ -141,7 +142,8 @@ export const InstaMallStoreProvider = ({
   children,
 }: InstaMallStoreProviderProps) => {
   const locale = useLocale();
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const { state: appState, dispatch } = useAppState();
+  const cart = appState.cart;
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [shops, setShops] = useState<Shop[]>([]);
@@ -264,34 +266,18 @@ export const InstaMallStoreProvider = ({
   }, []);
 
   const addToCart = useCallback((item: CartItem) => {
-    setCart((prev) => {
-      const exists = prev.find((i) => i.productId === item.productId);
-      if (exists) {
-        return prev.map((i) =>
-          i.productId === item.productId
-            ? { ...i, quantity: i.quantity + item.quantity }
-            : i,
-        );
-      }
-      return [...prev, item];
-    });
-  }, []);
+    dispatch({ type: "CART_ITEM_ADDED", item });
+  }, [dispatch]);
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      setCart((prev) => prev.filter((i) => i.productId !== productId));
-      return;
-    }
-    setCart((prev) =>
-      prev.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
-    );
-  }, []);
+    dispatch({ type: "CART_ITEM_UPDATED", productId, quantity });
+  }, [dispatch]);
 
   const removeFromCart = useCallback((productId: string) => {
-    setCart((prev) => prev.filter((i) => i.productId !== productId));
-  }, []);
+    dispatch({ type: "CART_ITEM_REMOVED", productId });
+  }, [dispatch]);
 
-  const clearCart = useCallback(() => setCart([]), []);
+  const clearCart = useCallback(() => dispatch({ type: "CART_CLEARED" }), [dispatch]);
 
   const applyAuth = useCallback(
     (response: api.AuthResponseDto): UserProfile => {

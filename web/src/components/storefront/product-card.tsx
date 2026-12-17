@@ -20,6 +20,7 @@ import formatSypPrice from "@/utils/format-syp-price";
 import localizeProductTitle from "@/utils/localize-product-title";
 import { localizeShopName } from "@/utils/localize-catalog-text";
 import { useLocale } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import styles from "./product-card.module.css";
 
 interface ProductCardProps {
@@ -110,6 +111,13 @@ const ProductCard = ({ product }: ProductCardProps) => {
             >
               {localizedTitle}
             </h3>
+            <Link
+              href={`/product/${product.id}`}
+              onClick={(event) => event.stopPropagation()}
+              className="pointer-events-auto mt-1 inline-flex text-xs font-semibold text-red underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red"
+            >
+              {isEnglish ? "Open product page" : "فتح صفحة المنتج"}
+            </Link>
           </div>
         </div>
 

@@ -18,11 +18,14 @@ import { isRtl } from "@/i18n/languages";
 import { routing, type Locale } from "@/i18n/routing";
 import { cn } from "@/utils";
 import { InstaMallStoreProvider } from "@/context/instamall-store";
+import { AppStateProvider } from "@/state/app-provider";
 import ToastProvider from "@/components/ui/toast";
 import "flatpickr/dist/flatpickr.css";
 import "simplebar-react/dist/simplebar.min.css";
 import "swiper/css/bundle";
 import "../globals.css";
+
+export const dynamic = "force-static";
 
 const rubik = Rubik({
   subsets: ["arabic", "latin"],
@@ -80,11 +83,13 @@ const RootLayout = async ({
         <NextIntlClientProvider>
           <ThemeProvider>
             <DirectionProvider direction={rtl ? "rtl" : "ltr"}>
-              <InstaMallStoreProvider>
-                <TooltipProvider>
-                  <ToastProvider>{children}</ToastProvider>
-                </TooltipProvider>
-              </InstaMallStoreProvider>
+              <AppStateProvider>
+                <InstaMallStoreProvider>
+                  <TooltipProvider>
+                    <ToastProvider>{children}</ToastProvider>
+                  </TooltipProvider>
+                </InstaMallStoreProvider>
+              </AppStateProvider>
             </DirectionProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

@@ -61,7 +61,7 @@ const CATEGORY_ALIASES: Record<Exclude<CategoryFilter, "all">, string[]> = {
 
 const StoresDirectory = () => {
   const locale = useLocale();
-  const { shops, currentUser, loginAsDemo } = useInstaMallStore();
+  const { shops, isLoading } = useInstaMallStore();
   const [selectedCat, setSelectedCat] = useState<CategoryFilter>("all");
 
   const filteredShops = useMemo(() => {
@@ -73,48 +73,6 @@ const StoresDirectory = () => {
       );
     });
   }, [shops, selectedCat]);
-
-  const handleDemoLogin = async () => {
-    try {
-      await loginAsDemo("user");
-    } catch {
-      // The store is still browsable; the auth page surfaces the API error.
-    }
-  };
-
-  if (!currentUser) {
-    return (
-      <div className="my-8 flex flex-col items-center justify-center space-y-5 rounded-[28px] border border-[#EBE1D6] bg-white p-10 text-center shadow-card">
-        <div className="flex size-14 items-center justify-center rounded-[18px] bg-[#E0EEFB] text-2xl">
-          🏪
-        </div>
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold text-[#0F172A]">
-            تسجيل الدخول مطلوب لاستعراض دليل المتاجر
-          </h2>
-          <p className="max-w-md text-sm text-[#475569]">
-            دليل المتاجر المحلية مخصص لمستخدمي المنصة المسجلين لاستكشاف المتاجر
-            وتفاصيل التوصيل ومواعيد الرد.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => void handleDemoLogin()}
-            className="inline-flex h-11 items-center justify-center rounded-full bg-[#C40027] px-6 text-sm font-semibold text-white shadow-red transition-all hover:bg-[#a50021] active:scale-95"
-          >
-            الدخول المباشر كمشتري تجريبي
-          </button>
-          <Link
-            href="/signin"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-[#0F172A] bg-white px-6 text-sm font-semibold text-[#0F172A] transition-all hover:bg-[#F6F0E9] active:scale-95"
-          >
-            صفحة تسجيل الدخول
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-8 text-right">
@@ -168,7 +126,11 @@ const StoresDirectory = () => {
       </div>
 
       {/* Stores Grid (2 cards per row on desktop) */}
-      {filteredShops.length === 0 ? (
+      {isLoading ? (
+        <div className="rounded-[22px] border border-[#EBE1D6] bg-white py-16 text-center" aria-live="polite">
+          <p className="text-base text-[#475569]">جار تحميل المتاجر…</p>
+        </div>
+      ) : filteredShops.length === 0 ? (
         <div className="rounded-[22px] border border-[#EBE1D6] bg-white py-16 text-center">
           <p className="text-base text-[#475569]">
             لا توجد متاجر مطابقة للفلتر المحدد
