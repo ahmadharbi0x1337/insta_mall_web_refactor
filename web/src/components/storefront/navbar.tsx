@@ -16,9 +16,9 @@ Output: a role-aware, responsive navbar matching the exact business requirements
 */
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { authRoutes } from "@/lib/auth-routes";
 import { useInstaMallStore } from "@/context/instamall-store";
 import { BrandLogo } from "./brand-logo";
@@ -29,9 +29,16 @@ const StorefrontNavbar = () => {
   const t = useTranslations("storefront");
   const tAuth = useTranslations("auth");
   const pathname = usePathname();
+  const router = useRouter();
   const { cartCount, currentUser, logout } = useInstaMallStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    router.push(query ? `/?q=${encodeURIComponent(query)}#products-section` : "/#products-section");
+  };
 
   const isGuest = !currentUser;
   const isCustomer = currentUser?.role === "user";
@@ -72,19 +79,19 @@ const StorefrontNavbar = () => {
               الرئيسية
             </Link>
 
-            {/* Customer Only: دليل المتاجر & طلباتي والفواتير */}
+            {/* Public discovery is available before authentication. */}
+            <Link
+              href="/stores"
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                pathname.startsWith("/stores")
+                  ? "bg-[#1E293B] text-white"
+                  : "text-[#BEC6E0] hover:bg-[#1E293B]/70 hover:text-white"
+              }`}
+            >
+              دليل المتاجر
+            </Link>
             {isCustomer && (
               <>
-                <Link
-                  href="/stores"
-                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                    pathname.startsWith("/stores")
-                      ? "bg-[#1E293B] text-white"
-                      : "text-[#BEC6E0] hover:bg-[#1E293B]/70 hover:text-white"
-                  }`}
-                >
-                  دليل المتاجر
-                </Link>
                 <Link
                   href="/orders"
                   className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
@@ -130,7 +137,7 @@ const StorefrontNavbar = () => {
 
         {/* Center: Search Bar */}
         <div className="mx-4 hidden max-w-md flex-1 items-center lg:flex">
-          <div className="relative w-full">
+          <form className="relative w-full" onSubmit={submitSearch} role="search">
             <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-[#BEC6E0]">
               <SearchIcon className="size-4" />
             </span>
@@ -141,7 +148,7 @@ const StorefrontNavbar = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-11 w-full rounded-full border border-[#94A3B8]/40 bg-[#1E293B] ps-11 pe-4 text-sm text-white placeholder-[#BEC6E0] transition-all focus:border-[#C40027] focus:ring-1 focus:ring-[#C40027] focus:outline-none"
             />
-          </div>
+          </form>
         </div>
 
         {/* Left side in RTL: Cart + Auth (Sign In or Avatar) */}
@@ -227,7 +234,7 @@ const StorefrontNavbar = () => {
       {/* Mobile Drawer Dropdown */}
       {mobileMenuOpen && (
         <div className="border-b border-[#1E293B] bg-[#0F172A] px-4 py-4 md:hidden">
-          <nav className="flex flex-col gap-1.5 text-right">
+          <nav className="flex flex-col gap-1.5 text-right" aria-label="التنقل الرئيسي">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
@@ -236,15 +243,16 @@ const StorefrontNavbar = () => {
               الرئيسية
             </Link>
 
+            <Link
+              href="/stores"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[#BEC6E0] hover:bg-[#1E293B] hover:text-white"
+            >
+              دليل المتاجر
+            </Link>
+
             {isCustomer && (
               <>
-                <Link
-                  href="/stores"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-[#BEC6E0] hover:bg-[#1E293B] hover:text-white"
-                >
-                  دليل المتاجر
-                </Link>
                 <Link
                   href="/orders"
                   onClick={() => setMobileMenuOpen(false)}

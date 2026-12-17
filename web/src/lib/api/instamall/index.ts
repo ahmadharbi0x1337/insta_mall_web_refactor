@@ -51,6 +51,8 @@ import type {
   UpdateProductBody,
   UpdateProfileBody,
 } from "./types";
+import { providerConfig } from "@/services/provider-config";
+import { createMockCatalogProvider } from "@/mock/catalog";
 
 export * from "./types";
 export {
@@ -81,6 +83,8 @@ const client = createApiClient({
     return new Request(request, { headers });
   },
 });
+
+const mockCatalog = createMockCatalogProvider();
 
 const readApiErrorMessages = (body: string): string[] => {
   try {
@@ -232,13 +236,17 @@ export const updateMe = (body: UpdateProfileBody): Promise<AuthUserDto> =>
   client.patch<AuthUserDto, UpdateProfileBody>("/users/me", body);
 
 export const listShops = (signal?: AbortSignal): Promise<Shop[]> =>
-  shopsAdapter.list(signal);
+  providerConfig.dataMode === "mock" ? mockCatalog.listShops() : shopsAdapter.list(signal);
 
 export const listProducts = (signal?: AbortSignal): Promise<Product[]> =>
-  productsAdapter.list(signal);
+  providerConfig.dataMode === "mock"
+    ? mockCatalog.listProducts().then((page) => page.items)
+    : productsAdapter.list(signal);
 
 export const listShopProducts = (signal?: AbortSignal): Promise<Product[]> =>
-  shopProductsAdapter.list(signal);
+  providerConfig.dataMode === "mock"
+    ? mockCatalog.listProducts().then((page) => page.items)
+    : shopProductsAdapter.list(signal);
 
 export const createProduct = (body: CreateProductBody): Promise<ProductDto> =>
   client.post<ProductDto, CreateProductBody>("/shop/products", body);
